@@ -1,0 +1,279 @@
+from Raspi_MotorHAT import Raspi_MotorHAT                   # Motor controller driver
+from Raspi_MotorHAT.Raspi_PWM_Servo_Driver import PWM
+from gpiozero import DigitalInputDevice, DistanceSensor     #DigitalInputDevice library for encoder sensor, and DistanceSensor library for Ultrasonic sensor
+import atexit
+import math
+from time import sleep
+from time import time
+import time
+
+#from robotClasses import *
+#from gpiozero import DistanceSensor
+#import time
+
+#from robotClasses import Motor
+#from robotClasses import ServoMotor
+#from robotClasses import Wheel, FlyWheel, EncoderSensor
+
+#from time import sleep
+#import atexit
+#import logging
+
+
+# ----------------- Create robot car objects ----------------
+# Create motors, wheels, and flywheels
+class Robot:
+    def __init__(self, wheelRadius, interWheelDistance, flyWheelSlotNum, lEncoderPin, rEncoderPin, motorContI2CAddr, panServoCh, tiltServoCh, lSonicSenEcho, lSonicSenTrig, rSonicSenEcho, rSonicSenTrig):
+        self.lM = Motor(1)
+        self.rM = Motor(2)
+        self.interWheelDistance = interWheelDistance
+        self.lWheel = Wheel(wheelRadius)
+        self.rWheel = Wheel(wheelRadius)
+        self.lFlyWheel = FlyWheel(flyWheelSlotNum)
+        self.rFlyWheel = FlyWheel(flyWheelSlotNum)
+        self.lEncoder = EncoderSensor(lEncoderPin)
+        self.lEncoder.LinkFlyWheel(self.lFlyWheel)
+        self.lEncoder.LinkWheel(self.lWheel)
+        self.rEncoder = EncoderSensor(rEncoderPin)
+        self.rEncoder.LinkWheel(self.rWheel)
+        self.rEncoder.LinkFlyWheel(self.rFlyWheel)
+        self.panServo = ServoMotor(panServoCh, motorContI2CAddr, 100, 1.51367, 1.09863)
+        self.tiltServo = ServoMotor(tiltServoCh, motorContI2CAddr, 100, 1.51367, 1.09863)
+        self.sensor_l = DistanceSensor(echo=lSonicSenEcho, trigger=lSonicSenTrig, queue_len=2)
+        self.sensor_r = DistanceSensor(echo=rSonicSenEcho, trigger=rSonicSenTrig, queue_len=2)
+        atexit.register(self.stopAll)
+
+
+    def straight(self, speed):
+        self.lM.runMotor(speed)
+        self.rM.runMotor(speed)
+
+    def turnLeft(self, speed):
+        self.lM.runMotor(-speed)
+        self.rM.runMotor(speed)
+
+    def turnRight(self, speed):
+        self.lM.runMotor(speed)
+        self.rM.runMotor(-speed)
+
+    def straightBackwards(self, speed):
+        self.lM.runMotor(-speed)
+        self.rM.runMotor(-speed)
+
+    def getObjDistanceLeft(self):
+        return self.sensor_l.distance * 100     # distance is returned in meters, converted to cm
+    
+    def getObjDistanceRight(self):
+        return self.sensor_r.distance * 100
+    
+    def DriveDistance(self, leftDistance, rightDistance, pid, speed=80):
+        if leftDistance <= rightDistance:
+            shortDistance = leftDistance
+            longDistance = rightDistance
+            innerMotor = self.lM
+            innerEncoder = self.lEncoder
+            outerMotor = self.rM
+            outerEncoder = self.rEncoder
+        else:
+            shortDistance = rightDistance
+            longDistance = leftDistance
+            innerMotor = self.rM
+            innerEncoder = self.rEncoder
+            outerMotor = self.lM
+            outerEncoder = self.lEncoder
+        speedRatio = shortDistance / longDistance
+        innerSpeedSP = int(speedRatio * speed)
+        outerSpeedSP = speed
+        print(speedRatio)
+        
+        self.lEncoder.reset()
+        self.rEncoder.reset()
+        shortDistanceTraveled = 0
+        longDistanceTraveled = 0
+        innerMotor.runMotor(innerSpeedSP)
+        outerMotor.runMotor(outerSpeedSP)
+
+        while (shortDistanceTraveled < shortDistance) or (longDistanceTraveled < longDistance):
+            sleep(0.1)
+            setPoint = speedRatio * longDistanceTraveled
+            error = shortDistanceTraveled - setPoint
+            adjustment = pid.Output(error)
+            innerSpeed = int(innerSpeedSP - adjustment)
+            innerMotor.runMotor(innerSpeed)
+            shortDistanceTraveled = innerEncoder.getDistance()
+            longDistanceTraveled = outerEncoder.getDistance()
+            print(setPoint, shortDistanceTraveled, error, adjustment, innerSpeed)
+            print(shortDistanceTraveled, longDistanceTraveled)
+
+
+            
+            
+            # if leftDistance <= rightDistance:
+            #     setPoint = speedRatio * rightDistanceTraveled 
+            #     error = leftDistanceTraveled - setPoint
+            #     adjustment = pid.Output(error)
+            #     leftSpeed = int(leftSpeedSP- adjustment)
+            #     self.lM.runMotor(leftSpeed)
+            # else:
+            #     setPoint = speedRatio * leftDistanceTraveled
+            #     error = rightDistanceTraveled - setPoint
+            #     adjustment = pid.Output(error)
+            #     rightSpeed = int(rightSpeedSP - adjustment)
+            #     self.rM.runMotor(rightSpeed)
+            # leftDistanceTraveled = self.lEncoder.getDistance()
+            # rightDistanceTraveled = self.rEncoder.getDistance()
+            #logger.info(f"Distance travelled: {distanceTravelled:.2f}")
+
+
+    def Turn(self, angle, radius, pid, speed=80):
+        shortDistance = (radius - (self.interWheelDistance/2)) * math.radians(angle)
+        longDistance = (radius + (self.interWheelDistance/2)) * math.radians(angle)
+        if angle < 0:       # left turn
+            leftDistance = shortDistance
+            rightDistance = longDistance
+        else:
+            leftDistance = longDistance
+            rightDistance = shortDistance
+        self.DriveDistance(leftDistance, rightDistance, pid, speed)
+    
+    def sweepPan(self, time):
+        resolution = 0.01
+        increment = 360*resolution/time
+        angle = 0
+        totalAngle = 0
+        self.panServo.rotate(angle)
+        while math.ceil(totalAngle) != 360:
+            if (math.ceil(angle) == 90) or (math.floor(angle) == -90):
+                increment = - increment
+            angle += increment
+            print(angle)
+            sleep(resolution)
+            self.panServo.rotate(angle)
+            totalAngle += abs(increment)
+
+    def sweepTilt(self, time):
+        resolution = 0.01
+        increment = 360*resolution/time
+        angle = 0
+        totalAngle = 0
+        self.tiltServo.rotate(angle)
+        while math.ceil(totalAngle) != 360:
+            if (math.ceil(angle) == 90) or (math.floor(angle) == -90):
+                increment = - increment
+            angle += increment
+            print(angle)
+            sleep(resolution)
+            self.tiltServo.rotate(angle)
+            totalAngle += abs(increment)
+
+    def stopAll(self):
+        self.lM.turn_off_motor()
+        self.rM.turn_off_motor()
+        self.panServo.stop_all()
+        self.lEncoder.stop()
+        self.rEncoder.stop()
+    
+
+class Motor:
+    def __init__(self, motorChNum):
+        self.mh = Raspi_MotorHAT(addr=0x6f)
+        self.motor = self.mh.getMotor(motorChNum)
+
+    def runMotor(self, speed):
+        self.motor.setSpeed(int(abs(speed)*255/100))  # speed from -100 to 100 (negative for backward)
+        if speed > 0:
+            self.motor.run(Raspi_MotorHAT.FORWARD)
+        else:
+            self.motor.run(Raspi_MotorHAT.BACKWARD)
+
+    def turn_off_motor(self):
+        self.motor.run(Raspi_MotorHAT.RELEASE)
+
+class ServoMotor:
+    def __init__(self, chNum, I2CAddress=0x6f, pwmfreq=100, midpoint=1.51367, deflect90=1.09863):
+        self.pwm = PWM(I2CAddress)
+        self._channels = [0, 1, 14, 15]
+        self.chNum = chNum
+        self.pwmFreq = pwmfreq
+        self.pwm.setPWMFreq(pwmfreq)
+        self.servo_mid_point_ms = midpoint      # 1.51367
+        self.deflect_90_in_ms = deflect90       # 1.09863 
+        period_in_ms = 1000/self.pwmFreq
+        pulse_steps = 4096
+        steps_per_ms = pulse_steps/period_in_ms # 409.6
+        self.steps_per_degree = (self.deflect_90_in_ms * steps_per_ms)/90   # 5
+        self.servo_mid_point_steps = self.servo_mid_point_ms * steps_per_ms # 620
+        atexit.register(self.stop_all)
+  
+
+    def _convert_degrees_to_steps(self, position):
+        return int(self.servo_mid_point_steps + (position * self.steps_per_degree))
+    
+    def rotate(self, angle):
+        if angle > 90 or angle < -90:
+            raise ValueError("Angle outside of range")
+        end_step = self._convert_degrees_to_steps(angle)
+        self.pwm.setPWM(self.chNum,0,end_step)
+
+    def stop_all(self):
+        off_bit = 4096
+        self.pwm.setPWM(self._channels[0], 0, off_bit)
+        self.pwm.setPWM(self._channels[1], 0, off_bit)
+        self.pwm.setPWM(self._channels[2], 0, off_bit)
+        self.pwm.setPWM(self._channels[3], 0, off_bit)
+
+
+class FlyWheel:
+    def __init__(self, NumSlots):
+        self.NumSlots = NumSlots
+
+    def getNumSlots(self):
+        return self.NumSlots
+
+class Wheel:
+    def __init__(self, radius):
+        self.radius = radius
+
+    def getRadius(self):
+        return self.radius
+        
+
+class EncoderSensor:
+    def __init__(self, pin_number):
+        self.pulse_count = 0
+        self.direction = 1
+        self.device = DigitalInputDevice(pin=pin_number)
+        self.device.pin.when_changed = self.when_changed        # when_changed is called every time the pin changes (pulse is received)
+
+    def when_changed(self, _, state):                           # not sure what state is, function definition is as per hardware manufacturer code
+        self.pulse_count += self.direction
+
+
+    def LinkFlyWheel(self, flywheelObj):
+        self.flywheel = flywheelObj
+
+    def LinkWheel(self, wheelObj):
+        self.wheel = wheelObj
+
+    def setDirection(self, direction):
+        assert abs(direction) == 1
+        self.direction = direction
+    
+    def getDistance(self):
+        return (self.pulse_count* 2 * math.pi * self.wheel.getRadius()/self.flywheel.getNumSlots())
+    
+    def reset(self):
+        self.pulse_count = 0
+
+    def stop(self):
+        self.device.close()
+
+    
+
+
+
+# class Camera:
+
+# class PanServo:
+
+# class TiltServo:
