@@ -23,20 +23,32 @@ import time
 # ----------------- Create robot car objects ----------------
 # Create motors, wheels, and flywheels
 class Robot:
-    def __init__(self, wheelRadius, interWheelDistance, flyWheelSlotNum, lEncoderPin, rEncoderPin, motorContI2CAddr, panServoCh, tiltServoCh, lSonicSenEcho, lSonicSenTrig, rSonicSenEcho, rSonicSenTrig):
-        self.lM = Motor(1)
-        self.rM = Motor(2)
+    def __init__(self, wheelRadius, interWheelDistance, flyWheelSlotNum, lfEncoderPin, lbEncoderPin, rfEncoderPin, rbEncoderPin, motorContI2CAddr, panServoCh, tiltServoCh, lSonicSenEcho, lSonicSenTrig, rSonicSenEcho, rSonicSenTrig):
+        self.rfM = Motor(1)
+        self.rbM = Motor(2)
+        self.lfM = Motor(3)
+        self.lbM = Motor(4)
         self.interWheelDistance = interWheelDistance
-        self.lWheel = Wheel(wheelRadius)
-        self.rWheel = Wheel(wheelRadius)
-        self.lFlyWheel = FlyWheel(flyWheelSlotNum)
-        self.rFlyWheel = FlyWheel(flyWheelSlotNum)
-        self.lEncoder = EncoderSensor(lEncoderPin)
-        self.lEncoder.LinkFlyWheel(self.lFlyWheel)
-        self.lEncoder.LinkWheel(self.lWheel)
-        self.rEncoder = EncoderSensor(rEncoderPin)
-        self.rEncoder.LinkWheel(self.rWheel)
-        self.rEncoder.LinkFlyWheel(self.rFlyWheel)
+        self.lfWheel = Wheel(wheelRadius)
+        self.lbWheel = Wheel(wheelRadius)
+        self.rfWheel = Wheel(wheelRadius)
+        self.rbWheel = Wheel(wheelRadius)
+        self.lfFlyWheel = FlyWheel(flyWheelSlotNum)
+        self.lbFlyWheel = FlyWheel(flyWheelSlotNum)
+        self.rfFlyWheel = FlyWheel(flyWheelSlotNum)
+        self.rbFlyWheel = FlyWheel(flyWheelSlotNum)
+        self.lfEncoder = EncoderSensor(lfEncoderPin)
+        self.lfEncoder.LinkFlyWheel(self.lfFlyWheel)
+        self.lfEncoder.LinkWheel(self.lfWheel)
+        self.lbEncoder = EncoderSensor(lbEncoderPin)
+        self.lbEncoder.LinkFlyWheel(self.lbFlyWheel)
+        self.lbEncoder.LinkWheel(self.lbWheel)
+        self.rfEncoder = EncoderSensor(rfEncoderPin)
+        self.rfEncoder.LinkWheel(self.rfWheel)
+        self.rfEncoder.LinkFlyWheel(self.rfFlyWheel)
+        self.rbEncoder = EncoderSensor(rbEncoderPin)
+        self.rbEncoder.LinkWheel(self.rbWheel)
+        self.rbEncoder.LinkFlyWheel(self.rbFlyWheel)
         self.panServo = ServoMotor(panServoCh, motorContI2CAddr, 100, 1.51367, 1.09863)
         self.tiltServo = ServoMotor(tiltServoCh, motorContI2CAddr, 100, 1.51367, 1.09863)
         self.sensor_l = DistanceSensor(echo=lSonicSenEcho, trigger=lSonicSenTrig, queue_len=2)
@@ -45,12 +57,16 @@ class Robot:
 
 
     def straight(self, speed):
-        self.lM.runMotor(speed)
-        self.rM.runMotor(speed)
+        self.lfM.runMotor(speed)
+        self.lbM.runMotor(speed)
+        self.rfM.runMotor(speed)
+        self.rbM.runMotor(speed)
 
     def turnLeft(self, speed):
-        self.lM.runMotor(-speed)
-        self.rM.runMotor(speed)
+        self.lfM.runMotor(0.5 * speed)
+        self.lbM.runMotor(0.5 * speed)
+        self.rfM.runMotor(speed)
+        self.rbM.runMotor(speed)
 
     def turnRight(self, speed):
         self.lM.runMotor(speed)
@@ -167,11 +183,15 @@ class Robot:
             totalAngle += abs(increment)
 
     def stopAll(self):
-        self.lM.turn_off_motor()
-        self.rM.turn_off_motor()
+        self.lfM.turn_off_motor()
+        self.lbM.turn_off_motor()
+        self.rfM.turn_off_motor()
+        self.rbM.turn_off_motor()
         self.panServo.stop_all()
-        self.lEncoder.stop()
-        self.rEncoder.stop()
+        self.lfEncoder.stop()
+        self.lbEncoder.stop()
+        self.rfEncoder.stop()
+        self.rbEncoder.stop()
     
 
 class Motor:

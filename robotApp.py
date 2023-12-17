@@ -7,7 +7,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("Drive_Distance")
 
-robot = Robot(3.35, 13.5, 20, 4, 26, 0x6f, 0, 1, 17, 27, 5, 6)        # Wheel radius in cm
+robot = Robot(3.35, 13.5, 20, 4, 26, 23, 24, 0x6f, 0, 1, 17, 27, 5, 6)        # Wheel radius in cm
 pid = PIDController(0.1, 0.2, 0)
 
 # Write code to follow a predetermined path (Page 145)
@@ -25,6 +25,9 @@ pid = PIDController(0.1, 0.2, 0)
 #robot.DriveDistance(distance, distance, pid, 50)
 #pid.Reset()
 #robot.Turn(90, 30, pid)
-robot.turnRight(80)
+#robot.straight(50)
+robot.turnLeft(100)
+sleep(3)
+
 ################################################
 # 
