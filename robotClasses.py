@@ -67,10 +67,24 @@ class Robot:
         self.lbM.runMotor(0.5 * speed)
         self.rfM.runMotor(speed)
         self.rbM.runMotor(speed)
+    
+    def sharpLeft(self, speed):
+        self.lfM.runMotor(0 * speed)
+        self.lbM.runMotor(0 * speed)
+        self.rfM.runMotor(speed)
+        self.rbM.runMotor(speed)
 
     def turnRight(self, speed):
-        self.lM.runMotor(speed)
-        self.rM.runMotor(-speed)
+        self.lfM.runMotor(speed)
+        self.lbM.runMotor(speed)
+        self.rfM.runMotor(0.5 * speed)
+        self.rbM.runMotor(0.5 * speed)
+
+    def sharpRight(self, speed):
+        self.lfM.runMotor(speed)
+        self.lbM.runMotor(speed)
+        self.rfM.runMotor(0 * speed)
+        self.rbM.runMotor(0 * speed)
 
     def straightBackwards(self, speed):
         self.lM.runMotor(-speed)
