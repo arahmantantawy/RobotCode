@@ -1,5 +1,7 @@
 import time
 from gpiozero import DistanceSensor
+import sys
+sys.path.insert(0, '/home/arahman/Documents/RobotCode')
 
 print("Prepare GPIO Pins")
 sensor_l = DistanceSensor(echo=17, trigger=27, queue_len=2)

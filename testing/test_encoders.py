@@ -2,9 +2,12 @@
 
 import logging
 import time
+import sys
+sys.path.insert(0, '/home/arahman/Documents/RobotCode')
 
 #from pid_controller import PIController
 from robotClasses import *
+
 
 
 
