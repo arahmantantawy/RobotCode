@@ -11,23 +11,28 @@ robot = Robot(3.35, 13.5, 20, 4, 19, 26, 13, 0x6f, 0, 1, 17, 27, 5, 6)        # 
 pid = PIDController(0.1, 0.2, 0)
 
 # Write code to follow a predetermined path (Page 145)
+# turning
+robot.DriveDistance(100,100,pid)
+sleep(1)
+robot.DriveDistance(40, 80,pid)
+sleep(1)
 
 # Code for obstacle avoidance (Page 176)
-while True:
-    robot.straight(50)
-    sleep(0.1)
-    lObject = robot.sensor_l.distance
-    rObject = robot.sensor_r.distance
-    print(lObject, rObject)	
-    if lObject < 0.4:
-        print("left object detected")
-        robot.turnRight(50)
-        sleep(1)
-        # I can add code here to return to the same original straight line
-    if rObject < 0.4:
-        print("Right object detected")
-        robot.turnLeft(50)
-        sleep(1)
+# while True:
+#     robot.straight(50)
+#     sleep(0.1)
+#     lObject = robot.sensor_l.distance
+#     rObject = robot.sensor_r.distance
+#     print(lObject, rObject)	
+#     if lObject < 0.4:
+#         print("left object detected")
+#         robot.turnRight(50)
+#         sleep(1)
+#         # I can add code here to return to the same original straight line
+#     if rObject < 0.4:
+#         print("Right object detected")
+#         robot.turnLeft(50)
+#         sleep(1)
         # I can add code here to return to the same original straight line
 
 
@@ -35,6 +40,7 @@ while True:
 
 #################################################
 # Write code to control the speed of the wheels (PID code already included in behaviorClasses)
+
 
 #stopTime = time() + 10
 #distance = 100

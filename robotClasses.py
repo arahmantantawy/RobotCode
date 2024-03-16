@@ -95,33 +95,40 @@ class Robot:
     
     def getObjDistanceRight(self):
         return self.sensor_r.distance * 100
+
     
-    def DriveDistance(self, leftDistance, rightDistance, pid, speed=80):
+    def DriveDistance(self, leftDistance, rightDistance, pid, speed=50):
         if leftDistance <= rightDistance:
             shortDistance = leftDistance
             longDistance = rightDistance
-            innerMotor = self.lM
-            innerEncoder = self.lEncoder
-            outerMotor = self.rM
-            outerEncoder = self.rEncoder
+            innerFMotor = self.lfM
+            innerBMotor = self.lbM
+            innerEncoder = self.lfEncoder
+            outerFMotor = self.rfM
+            outerBMotor = self.rbM
+            outerEncoder = self.rfEncoder
         else:
             shortDistance = rightDistance
             longDistance = leftDistance
-            innerMotor = self.rM
-            innerEncoder = self.rEncoder
-            outerMotor = self.lM
-            outerEncoder = self.lEncoder
+            innerFMotor = self.rfM
+            innerBMotor = self.rbM
+            innerEncoder = self.rfEncoder
+            outerFMotor = self.lfM
+            outerBMotor = self.lbM
+            outerEncoder = self.lfEncoder
         speedRatio = shortDistance / longDistance
         innerSpeedSP = int(speedRatio * speed)
         outerSpeedSP = speed
         print(speedRatio)
         
-        self.lEncoder.reset()
-        self.rEncoder.reset()
+        self.lfEncoder.reset()
+        self.rfEncoder.reset()
         shortDistanceTraveled = 0
         longDistanceTraveled = 0
-        innerMotor.runMotor(innerSpeedSP)
-        outerMotor.runMotor(outerSpeedSP)
+        innerFMotor.runMotor(innerSpeedSP)
+        innerBMotor.runMotor(innerSpeedSP)
+        outerFMotor.runMotor(outerSpeedSP)
+        outerBMotor.runMotor(outerSpeedSP)
 
         while (shortDistanceTraveled < shortDistance) or (longDistanceTraveled < longDistance):
             sleep(0.1)
@@ -129,7 +136,8 @@ class Robot:
             error = shortDistanceTraveled - setPoint
             adjustment = pid.Output(error)
             innerSpeed = int(innerSpeedSP - adjustment)
-            innerMotor.runMotor(innerSpeed)
+            innerFMotor.runMotor(innerSpeed)
+            innerBMotor.runMotor(innerSpeed)
             shortDistanceTraveled = innerEncoder.getDistance()
             longDistanceTraveled = outerEncoder.getDistance()
             print(setPoint, shortDistanceTraveled, error, adjustment, innerSpeed)

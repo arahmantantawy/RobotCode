@@ -1,3 +1,5 @@
+import sys
+sys.path.insert(0, '/home/arahman/Documents/RobotCode')
 from robotClasses import ServoMotor
 from time import sleep
 
