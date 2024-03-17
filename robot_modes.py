@@ -22,7 +22,7 @@ class RobotModes(object):
     
     def stop(self):
         if self.is_running():
-            self.current_process.send_signal(subprocess.signal.SIGINT)
+            self.current_process.send_signal(signal.SIGINT)
             self.current_process = None
             
 
