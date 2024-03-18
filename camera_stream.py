@@ -1,5 +1,5 @@
 from picamera.array import PiRGBArray
-from picamera2 import PiCamera
+from picamera import PiCamera
 import numpy as np
 import cv2
 

@@ -1,4 +1,4 @@
-from flask import Flask, reander_template, Response
+from flask import Flask, render_template, Response
 import camera_stream
 import time
 
@@ -16,3 +16,7 @@ def frame_generator():
         yield (b'--frame\r\n'b'Content-Type: image/jpeg\r\n\r\n' + encoded_bytes + b'\r\n')
 
 @app.route('/display')
+def display():
+    return Response(frame_generator(),mimetype='multipart/x-mixed-replace;boundary=frame')
+
+app.run(host="0.0.0.0", debug=True, port=5001)
