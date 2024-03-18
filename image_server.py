@@ -1,0 +1,18 @@
+from flask import Flask, reander_template, Response
+import camera_stream
+import time
+
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    return reander_template('image_server.html')
+
+def frame_generator():
+    camera = camera_stream.setup_camera()
+    time.sleep(0.1)
+    for frame in camera_stream.start_stream(camera):
+        encoded_bytes = camera_stream.get_encoded_bytes_for_frame(frame)
+        yield (b'--frame\r\n'b'Content-Type: image/jpeg\r\n\r\n' + encoded_bytes + b'\r\n')
+
+@app.route('/display')
