@@ -2,10 +2,12 @@ import subprocess, signal
 
 class RobotModes(object):
     mode_config = {
-        "behavior_line": "straight_line_drive.py",
-        "camera_sweep": "straight_line_sweep.py",
+        "drive_forward": "straight_line_drive.py",
+        "drive_backward": "drive_backward.py",
         "turn_right": "turn_right.py",
-        "turn_left": "turn_left.py"
+        "turn_left": "turn_left.py",
+        "loop_drive": "drive_in_loop",
+        "camera_sweep": "straight_line_sweep.py"
     }
 
     def __init__(self):
@@ -27,8 +29,10 @@ class RobotModes(object):
             
 
     menu_config = [
-        {"mode_name": "behavior_line", "text": "Drive straight"},
-        {"mode_name": "camera_sweep", "text": "Scan environment"},
+        {"mode_name": "drive_forward", "text": "Drive forward"},
+        {"mode_name": "drive_backward", "text": "Drive backward"},
         {"mode_name": "turn_right", "text": "Turn right"},
-        {"mode_name": "turn_left", "text": "Turn left"}
+        {"mode_name": "turn_left", "text": "Turn left"},
+        {"mode_name": "loop_drive", "text": "Drive in a loop"},
+        {"mode_name": "camera_sweep", "text": "Drive forward and scan environment"}
     ]
