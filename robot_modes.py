@@ -1,4 +1,4 @@
-import subprocess, signal
+import subprocess, signal, sys
 
 class RobotModes(object):
     mode_config = {
@@ -14,7 +14,7 @@ class RobotModes(object):
         self.current_process = None
 
     def is_running(self):
-        return self.current_process and self.current_process is None
+        return self.current_process and self.current_process.returncode is None
     
     def run(self, mode_name):
         while self.is_running():
@@ -25,8 +25,7 @@ class RobotModes(object):
     def stop(self):
         if self.is_running():
             self.current_process.send_signal(signal.SIGINT)
-            self.current_process = None
-            
+            self.current_process = None            
 
     menu_config = [
         {"mode_name": "drive_forward", "text": "Drive forward"},
