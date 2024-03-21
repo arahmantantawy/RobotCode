@@ -6,7 +6,7 @@ class RobotModes(object):
         "drive_backward": "drive_backward.py",
         "turn_right": "turn_right.py",
         "turn_left": "turn_left.py",
-        "loop_drive": "drive_in_loop",
+        "loop_drive": "drive_in_loop.py",
         "camera_sweep": "straight_line_sweep.py"
     }
 

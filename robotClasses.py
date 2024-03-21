@@ -87,8 +87,10 @@ class Robot:
         self.rbM.runMotor(0 * speed)
 
     def straightBackwards(self, speed):
-        self.lM.runMotor(-speed)
-        self.rM.runMotor(-speed)
+        self.lfM.runMotor(-speed)
+        self.lbM.runMotor(-speed)
+        self.rfM.runMotor(-speed)
+        self.rbM.runMotor(-speed)
 
     def getObjDistanceLeft(self):
         return self.sensor_l.distance * 100     # distance is returned in meters, converted to cm
@@ -129,15 +131,17 @@ class Robot:
         innerBMotor.runMotor(innerSpeedSP)
         outerFMotor.runMotor(outerSpeedSP)
         outerBMotor.runMotor(outerSpeedSP)
+        print(innerSpeedSP, outerSpeedSP)
 
         while (shortDistanceTraveled < shortDistance) or (longDistanceTraveled < longDistance):
-            sleep(0.1)
+            sleep(0.01)
             setPoint = speedRatio * longDistanceTraveled
             error = shortDistanceTraveled - setPoint
             adjustment = pid.Output(error)
             innerSpeed = int(innerSpeedSP - adjustment)
             innerFMotor.runMotor(innerSpeed)
             innerBMotor.runMotor(innerSpeed)
+            print(innerSpeed)
             shortDistanceTraveled = innerEncoder.getDistance()
             longDistanceTraveled = outerEncoder.getDistance()
             print(setPoint, shortDistanceTraveled, error, adjustment, innerSpeed)
@@ -165,6 +169,7 @@ class Robot:
 
     def Turn(self, angle, radius, pid, speed=80):
         shortDistance = (radius - (self.interWheelDistance/2)) * math.radians(angle)
+        print(math.radians(angle))
         longDistance = (radius + (self.interWheelDistance/2)) * math.radians(angle)
         if angle < 0:       # left turn
             leftDistance = shortDistance
@@ -172,8 +177,10 @@ class Robot:
         else:
             leftDistance = longDistance
             rightDistance = shortDistance
+        print(leftDistance, rightDistance)
         self.DriveDistance(leftDistance, rightDistance, pid, speed)
-    
+        
+
     def sweepPan(self, time):
         resolution = 0.01
         increment = 360*resolution/time
