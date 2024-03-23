@@ -17,7 +17,8 @@ import time
 
 #from time import sleep
 #import atexit
-#import logging
+import logging
+logger = logging.getLogger("Turning")
 
 
 # ----------------- Create robot car objects ----------------
@@ -59,20 +60,23 @@ class Robot:
     def straight(self, speed):
         self.lfM.runMotor(speed)
         self.lbM.runMotor(speed)
-        self.rfM.runMotor(speed)
-        self.rbM.runMotor(speed)
+        self.rfM.runMotor(speed*0.95)
+        self.rbM.runMotor(speed*0.95)
 
     def turnLeft(self, speed):
         self.lfM.runMotor(0.5 * speed)
         self.lbM.runMotor(0.5 * speed)
         self.rfM.runMotor(speed)
         self.rbM.runMotor(speed)
+
     
     def sharpLeft(self, speed):
+        k = 2
         self.lfM.runMotor(0 * speed)
         self.lbM.runMotor(0 * speed)
         self.rfM.runMotor(speed)
         self.rbM.runMotor(speed)
+        sleep(k/speed)
 
     def turnRight(self, speed):
         self.lfM.runMotor(speed)
@@ -81,10 +85,12 @@ class Robot:
         self.rbM.runMotor(0.5 * speed)
 
     def sharpRight(self, speed):
+        k = 2
         self.lfM.runMotor(speed)
         self.lbM.runMotor(speed)
         self.rfM.runMotor(0 * speed)
         self.rbM.runMotor(0 * speed)
+        sleep(k/speed)
 
     def straightBackwards(self, speed):
         self.lfM.runMotor(-speed)
@@ -118,9 +124,11 @@ class Robot:
             outerFMotor = self.lfM
             outerBMotor = self.lbM
             outerEncoder = self.lfEncoder
-        speedRatio = shortDistance / longDistance
+        speedRatio = (shortDistance / longDistance)
         innerSpeedSP = int(speedRatio * speed)
+        innerSpeed = innerSpeedSP
         outerSpeedSP = speed
+        outerSpeed = outerSpeedSP
         print(speedRatio)
         
         self.lfEncoder.reset()
@@ -131,23 +139,42 @@ class Robot:
         innerBMotor.runMotor(innerSpeedSP)
         outerFMotor.runMotor(outerSpeedSP)
         outerBMotor.runMotor(outerSpeedSP)
+        #startTime = time.time()
         print(innerSpeedSP, outerSpeedSP)
-
+        #print("Initial sleep...........")
+        sleep(0.1)
+        print("Starting control.........")
         while (shortDistanceTraveled < shortDistance) or (longDistanceTraveled < longDistance):
             sleep(0.01)
+            shortDistanceTraveled = innerEncoder.getDistance() # get measurements first
+            longDistanceTraveled = outerEncoder.getDistance()
             setPoint = speedRatio * longDistanceTraveled
             error = shortDistanceTraveled - setPoint
             adjustment = pid.Output(error)
-            innerSpeed = int(innerSpeedSP - adjustment)
+            innerSpeed = max(int(innerSpeedSP - adjustment), 0) # use innerSpeed
+            outerSpeed = max(int(outerSpeedSP + adjustment), 0)
             innerFMotor.runMotor(innerSpeed)
-            innerBMotor.runMotor(innerSpeed)
-            print(innerSpeed)
-            shortDistanceTraveled = innerEncoder.getDistance()
-            longDistanceTraveled = outerEncoder.getDistance()
-            print(setPoint, shortDistanceTraveled, error, adjustment, innerSpeed)
-            print(shortDistanceTraveled, longDistanceTraveled)
+            innerBMotor.runMotor(innerSpeed)        
+            outerFMotor.runMotor(outerSpeed)
+            outerBMotor.runMotor(outerSpeed)
+            logger.info(f"SP: {setPoint:.2f}, shortDistTrav: {shortDistanceTraveled:.2f}, Error: {error:.2f}, longDistTrav: {longDistanceTraveled:.2f}, InSpeed: {innerSpeed:.2f}, OutSpeed: {outerSpeed:.2f}")
+            #print(setPoint, shortDistanceTraveled, error, adjustment, longDistanceTraveled, innerSpeed, outerSpeed)
 
-
+            # .............Speed Control ...............
+            # timeDiff = time.time() - startTime
+            # innerSpeed = shortDistanceTraveled/timeDiff
+            # innerError = innerSpeed - innerSpeedSP
+            # adjustment = pid.Output(innerError)
+            # innerSpeed = int(innerSpeedSP - adjustment)
+            # innerFMotor.runMotor(innerSpeed)
+            # innerBMotor.runMotor(innerSpeed)
+            # outerSpeed = longDistanceTraveled/timeDiff
+            # outerError = outerSpeed - outerSpeedSP
+            # adjustment = pid.Output(outerError)
+            # outerSpeed = int(outerSpeedSP - adjustment)
+            # outerFMotor.runMotor(outerSpeed)
+            # outerBMotor.runMotor(outerSpeed)
+            # print(innerError, innerSpeed, outerError, outerSpeed, shortDistanceTraveled, longDistanceTraveled)
             
             
             # if leftDistance <= rightDistance:
