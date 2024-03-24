@@ -60,8 +60,8 @@ class Robot:
     def straight(self, speed):
         self.lfM.runMotor(speed)
         self.lbM.runMotor(speed)
-        self.rfM.runMotor(speed*0.95)
-        self.rbM.runMotor(speed*0.95)
+        self.rfM.runMotor(speed)
+        self.rbM.runMotor(speed)
 
     def turnLeft(self, speed):
         self.lfM.runMotor(0.5 * speed)
@@ -254,8 +254,9 @@ class Motor:
     def __init__(self, motorChNum):
         self.mh = Raspi_MotorHAT(addr=0x6f)
         self.motor = self.mh.getMotor(motorChNum)
+        self.pid = PIDController(1, 0.1, 0)
 
-    def runMotor(self, speed):
+    def runMotor(self, speed):        
         self.motor.setSpeed(int(abs(speed)*255/100))  # speed from -100 to 100 (negative for backward)
         if speed > 0:
             self.motor.run(Raspi_MotorHAT.FORWARD)
@@ -264,6 +265,50 @@ class Motor:
 
     def turn_off_motor(self):
         self.motor.run(Raspi_MotorHAT.RELEASE)
+
+    def runMotorPID(self, encoder, speed, distance):
+        # speed given in cm/sec. Convert to ticks/sec for control purposes
+        # To set PWM, 30 ticks/ sec is approximately setspeed = 15
+        speedTicks = (speed/13.5)*40        # speed in ticks/sec
+        rawSpeed = (speedTicks/30)*15       # speed from -100 to 100
+        print(rawSpeed)
+        self.runMotor(rawSpeed)
+        distanceTraveled = 0
+        dt = 0
+        startTime = time.time()
+        sleep(0.5)
+        while distanceTraveled < distance:
+            distanceTraveled = encoder.getDistance()
+            dt = time.time() - startTime
+            actualSpeed = distanceTraveled/dt
+            error = actualSpeed - rawSpeed
+            adjustment = self.pid.Output(error)
+            print(distanceTraveled, rawSpeed, actualSpeed, error, adjustment)
+            newSpeed = rawSpeed - adjustment
+            self.runMotor(newSpeed)
+            print(newSpeed)
+            sleep(0.01)
+
+
+        
+
+class PIDController:
+    def __init__(self, P, I, D):
+        self.P = P
+        self.I = I
+        self.D = D
+        self.integralSum = 0
+
+    def Output(self, error):
+        PropTerm = self.P * error
+        self.integralSum += error
+        IntegTerm = self.I * self.integralSum
+        # derivative term
+        DerivTerm = 0
+        return PropTerm + IntegTerm + DerivTerm
+    
+    def Reset(self):
+        self.integralSum = 0
 
 class ServoMotor:
     def __init__(self, chNum, I2CAddress=0x6f, pwmfreq=100, midpoint=1.51367, deflect90=1.09863):
@@ -324,7 +369,6 @@ class EncoderSensor:
     def when_changed(self, _, state):                           # not sure what state is, function definition is as per hardware manufacturer code
         self.pulse_count += self.direction
 
-
     def LinkFlyWheel(self, flywheelObj):
         self.flywheel = flywheelObj
 
@@ -336,7 +380,7 @@ class EncoderSensor:
         self.direction = direction
     
     def getDistance(self):
-        return (self.pulse_count* 2 * math.pi * self.wheel.getRadius()/self.flywheel.getNumSlots())
+        return (self.pulse_count* 2 * math.pi * self.wheel.getRadius()/(2*self.flywheel.getNumSlots()))
     
     def reset(self):
         self.pulse_count = 0
