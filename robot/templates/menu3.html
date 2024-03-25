@@ -1,0 +1,146 @@
+<html>
+    <head>
+        <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+        <title>A.Rahman Robot Menu</title>
+        <style>
+            body {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                background-color: #6F8FAF;
+                padding: 0 30 10 30px;
+            }
+            
+            .video-display {
+                margin: 100px;
+                padding: 0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+            }
+            
+            .video-container img {
+                border: 2px solid #333;
+                border-radius: 10px;
+                max-width: 100%;
+                max-height: 100%;
+            }
+            
+            .header-title {
+                text-align: center;
+                font-family: 'Arial';
+                color: white;
+                background-color: #000035;
+                padding: 20px;
+                border-radius: 10px;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                width: 100%;
+            }
+            
+            #container {
+                position: relative;
+            }
+            
+            .video-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                margin: 60px;
+            }
+            
+            #forward {
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            
+            #backward {
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            
+            #left {
+                top: 50%;
+                left: 0;
+                transform: translateY(-50%);
+            }
+            
+            #right {
+                top: 50%;
+                right: 0;
+                transform: translateY(-50%);
+            }
+            
+            .button {
+                position: absolute;
+                width: 50px;
+                height: 50px;
+                background-color: #3498db;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                font-size: 20px;
+                cursor: pointer;
+            }
+            
+            .item-buttons {
+                padding: 10 20 10 20px;
+                font-size: large;
+                background-color: #111b53;
+                color: white;
+                border: 0;
+                border-radius: 25px;
+                margin-top: 10px;
+                margin-bottom: 10px;
+            }
+            
+            .stop-button {
+                padding: 10 20 10 20px;
+                font-size: large;
+                background-color: #c61a09;
+                color: white;
+                border: 0;
+                border-radius: 10px;
+                margin-left: 0.25rem;
+                margin-top: 10px;
+            }
+        </style>
+    </head>
+
+
+    <body>
+        <h1 class="header-title">My Robot Menu</h1>
+
+        <!-- Video Display with Buttons -->
+        <div class="video-display">
+            <div id="container">
+
+                <div class="video-container">
+                    <img src="example.jpeg" alt="Center Image">
+                </div>
+
+                <button id="forward" class="button" onclick="run('/run/drive_forward')">&#8593;</button>
+                <button id="backward" class="button" onclick="run('/run/drive_backward')">&#8595;</button>
+                <button id="left" class="button" onclick="run('/run/turn_left')">&#8592;</button>
+                <button id="right" class="button" onclick="run('/run/turn_right')">&#8594;</button>
+            </div>
+        </div>
+
+        <span>
+            <button class="item-buttons" onClick="run('run/loop_drive')">Drive in a Loop</button>
+            <button class="item-buttons" onclick="run('run/camera_sweep')">Drive forward + scan environment</button>
+        </span>
+
+        <button class="stop-button" onClick="run('/stop')">Stop</button>
+
+        <script>
+            function run(url) {
+                $.post(url, '', response => $('#message').html(response))
+            }
+        </script> 
+
+    </body>
+</html>

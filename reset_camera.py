@@ -13,6 +13,6 @@ robot = Robot(3.35, 13.5, 20, 4, 19, 26, 13, 0x6f, 0, 1, 17, 27, 5, 6)        # 
 pid = PIDController(0.1, 0.2, 0)
 
 
-robot.panservo(0)
-robot.tiltServo(0)
+robot.panServo.rotate(0)
+robot.tiltServo.rotate(0)
 sleep(2)

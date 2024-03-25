@@ -23,17 +23,15 @@ pid = PIDController(2, 0.1, 0)
 #     continue
 
 #robot.turnLeft(50)
-lfThread = Thread(target=robot.lfM.runMotorPID, args=(robot.lfEncoder, 27, 200))
-rfThread = Thread(target=robot.rfM.runMotorPID, args=(robot.rfEncoder, 27, 200))
-lbThread = Thread(target=robot.lbM.runMotorPID, args=(robot.lbEncoder, 27, 200))
-rbThread = Thread(target=robot.rbM.runMotorPID, args=(robot.rbEncoder, 27, 200))
-lfThread.start()
-rfThread.start()
-lbThread.start()
-rbThread.start()
 
+#Move straight 100cm
+# for segment in range(4):
+#     print("Driving straight...........")
+#     robot.driveRobotPID(20, 20, 100, 100)
+#     sleep(2)
+#     print("Turning right...........")
+#     robot.turnRobotPID(90, 30, 3)
+#     sleep(2)
 
-# robot.lfM.runMotorPID(robot.lfEncoder, 27, 100)
-# robot.rfM.runMotorPID(robot.rfEncoder, 27, 100)
-# robot.lbM.runMotorPID(robot.lbEncoder, 27, 100)
-# robot.rbM.runMotorPID(robot.rbEncoder, 27, 100)
+#robot.driveRobotPID(20, 20, 100, 100)
+robot.turnRobotPID(90, 100, 5)

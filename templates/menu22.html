@@ -1,0 +1,104 @@
+<html>
+    <head>
+        <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+        <title>A.Rahman Robot Menu</title>
+        <style>
+            body {
+                background-color: #6F8FAF;
+                padding: 0 30 10 30px;
+            }
+
+            .header-title {
+                text-align: center;
+                font-family: 'Arial';
+                color: white;
+                background-color: #000035;
+                padding: 20px;
+                border-radius: 10px;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .video-container {
+                margin: 20px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                position: relative;
+            }
+
+            .video-display {
+                margin: 20px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+            
+            .video-display img {
+                border: 2px solid #333;
+                border-radius: 10px;
+            }
+
+            #forward {
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            #backward {
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            #left {
+                top: 50%;
+                left: 0;
+                transform: translateY(-50%);
+            }
+
+            #right {
+                top: 50%;
+                right: 0;
+                transform: translateY(-50%);
+            }
+
+            .moving-buttons {
+                position: absolute;
+                width: 50px;
+                height: 50px;
+                background-color: #3498db;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                font-size: 20px;
+            }
+        </style>
+    </head>
+    
+
+    <body>
+        <h1 class="header-title">My Robot Menu</h1>
+        <div class="video-container">
+            <div class="video-display">
+                <img src="{{ url_for('display') }}" alt="Center Image">
+            </div>
+            <button id="forward" class="moving-buttons" onclick="run('/run/drive_forward')">&#8593;</button>
+            <button id="backward" class="moving-buttons" onclick="run('/run/drive_backward')">&#8595;</button>            
+            <button id="left" class="moving-buttons" onclick="run('/run/turn_left')">&#8592;</button>           
+            <button id="right" class="moving-buttons" onclick="run('run/turn_right')">&#8594;</button>
+        </div>
+
+        <span>
+            <button  onclick="run('/run/loop_drive')">Drive in a Loop</button>
+            <button onclick="run('/run/camera_sweep')">Drive forward + scan environment</button>
+        </span>
+
+        <button onclick="run('/stop')">Stop</button>
+
+        <script>
+            function run(url) {
+                $.post(url, '', response => $('#message').html(response))
+            }
+        </script> 
+    </body>
+</html>

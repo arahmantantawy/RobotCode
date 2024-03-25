@@ -11,4 +11,5 @@ robot = Robot(3.35, 13.5, 20, 4, 19, 26, 13, 0x6f, 0, 1, 17, 27, 5, 6)        # 
 pid = PIDController(0.1, 0.2, 0)
 
 
-robot.DriveDistance(80, 40, pid, 50) 
+#robot.DriveDistance(80, 40, pid, 50) 
+robot.sharpRight(40, 2.2)

@@ -5,6 +5,7 @@ import atexit
 import math
 from time import sleep
 from time import time
+from threading import Thread
 import time
 
 #from robotClasses import *
@@ -18,11 +19,14 @@ import time
 #from time import sleep
 #import atexit
 import logging
-logger = logging.getLogger("Turning")
+logger = logging.getLogger("Ojbect Distances")
 
 
 # ----------------- Create robot car objects ----------------
 # Create motors, wheels, and flywheels
+# lb and rf motors are slower for the same speed given. For speed = 15, time = 1.35
+# lb, rf motors turn 33 and 36 ticks, respectively, compared with 39 ticks for
+# lf, rb motors
 class Robot:
     def __init__(self, wheelRadius, interWheelDistance, flyWheelSlotNum, lfEncoderPin, lbEncoderPin, rfEncoderPin, rbEncoderPin, motorContI2CAddr, panServoCh, tiltServoCh, lSonicSenEcho, lSonicSenTrig, rSonicSenEcho, rSonicSenTrig):
         self.rfM = Motor(1)
@@ -70,27 +74,25 @@ class Robot:
         self.rbM.runMotor(speed)
 
     
-    def sharpLeft(self, speed):
-        k = 2
+    def sharpLeft(self, speed, sleepTime):
         self.lfM.runMotor(0 * speed)
         self.lbM.runMotor(0 * speed)
         self.rfM.runMotor(speed)
         self.rbM.runMotor(speed)
-        sleep(k/speed)
+        sleep(sleepTime)
 
     def turnRight(self, speed):
         self.lfM.runMotor(speed)
         self.lbM.runMotor(speed)
-        self.rfM.runMotor(0.5 * speed)
-        self.rbM.runMotor(0.5 * speed)
+        self.rfM.runMotor(0.25 * speed)
+        self.rbM.runMotor(0.25 * speed)
 
-    def sharpRight(self, speed):
-        k = 2
+    def sharpRight(self, speed, sleepTime):
         self.lfM.runMotor(speed)
         self.lbM.runMotor(speed)
         self.rfM.runMotor(0 * speed)
         self.rbM.runMotor(0 * speed)
-        sleep(k/speed)
+        sleep(sleepTime)
 
     def straightBackwards(self, speed):
         self.lfM.runMotor(-speed)
@@ -103,7 +105,33 @@ class Robot:
     
     def getObjDistanceRight(self):
         return self.sensor_r.distance * 100
+    
+    def LogDistances(self):
+        while True:
+            logger.info(f"Left Distance: {self.getObjDistanceLeft():.2f}, Right Distance: {self.getObjDistanceRight():.2f}")
+            sleep(0.2)
 
+    def driveRobotPID(self, leftSpeed, rightSpeed, leftDistance, rightDistance):
+        lfThread = Thread(target=self.lfM.runMotorPID, args=(self.lfEncoder, leftSpeed, leftDistance))
+        lbThread = Thread(target=self.lbM.runMotorPID, args=(self.lbEncoder,leftSpeed, leftDistance))
+        rfThread = Thread(target=self.rfM.runMotorPID, args=(self.rfEncoder, rightSpeed, rightDistance))
+        rbThread = Thread(target=self.rbM.runMotorPID, args=(self.rbEncoder, rightSpeed, rightDistance))
+        lfThread.start()
+        lbThread.start()
+        rfThread.start()
+        rbThread.start()
+        lfThread.join()
+        lbThread.join()
+        rfThread.join()
+        rbThread.join()
+
+    def turnRobotPID(self, angle, radius, time):
+        leftDistance, rightDistance = self.TurnPID(angle, radius)
+        print(leftDistance, rightDistance)
+        leftSpeed = leftDistance/time
+        rightSpeed = rightDistance/time
+        print(leftSpeed, rightSpeed)
+        self.driveRobotPID(leftSpeed, rightSpeed, leftDistance, rightDistance)
     
     def DriveDistance(self, leftDistance, rightDistance, pid, speed=50):
         if leftDistance <= rightDistance:
@@ -206,6 +234,19 @@ class Robot:
             rightDistance = shortDistance
         print(leftDistance, rightDistance)
         self.DriveDistance(leftDistance, rightDistance, pid, speed)
+
+    def TurnPID(self, angle, radius):
+        shortDistance = (radius - (self.interWheelDistance/2)) * math.radians(abs(angle))
+        print(math.radians(angle))
+        longDistance = (radius + (self.interWheelDistance/2)) * math.radians(abs(angle))
+        if angle < 0:       # left turn
+            leftDistance = shortDistance
+            rightDistance = longDistance
+        else:
+            leftDistance = longDistance
+            rightDistance = shortDistance
+        return leftDistance, rightDistance
+        
         
 
     def sweepPan(self, time):
@@ -254,7 +295,7 @@ class Motor:
     def __init__(self, motorChNum):
         self.mh = Raspi_MotorHAT(addr=0x6f)
         self.motor = self.mh.getMotor(motorChNum)
-        self.pid = PIDController(1, 0.1, 0)
+        self.pid = PIDController(0.1, 0.1, 0)
 
     def runMotor(self, speed):        
         self.motor.setSpeed(int(abs(speed)*255/100))  # speed from -100 to 100 (negative for backward)
@@ -271,7 +312,7 @@ class Motor:
         # To set PWM, 30 ticks/ sec is approximately setspeed = 15
         speedTicks = (speed/13.5)*40        # speed in ticks/sec
         rawSpeed = (speedTicks/30)*15       # speed from -100 to 100
-        print(rawSpeed)
+        #print(rawSpeed)
         self.runMotor(rawSpeed)
         distanceTraveled = 0
         dt = 0
@@ -283,11 +324,11 @@ class Motor:
             actualSpeed = distanceTraveled/dt
             error = actualSpeed - rawSpeed
             adjustment = self.pid.Output(error)
-            print(distanceTraveled, rawSpeed, actualSpeed, error, adjustment)
+            #print(distanceTraveled, rawSpeed, actualSpeed, error, adjustment)
             newSpeed = rawSpeed - adjustment
             self.runMotor(newSpeed)
-            print(newSpeed)
-            sleep(0.01)
+            #print(newSpeed)
+            sleep(0.1)
 
 
         

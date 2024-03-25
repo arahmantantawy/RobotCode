@@ -23,6 +23,7 @@ class RobotModes(object):
         self.current_process = subprocess.Popen(["python3", script])
     
     def stop(self):
+        print("Stop being called")
         if self.is_running():
             self.current_process.send_signal(signal.SIGINT)
             self.current_process = None            

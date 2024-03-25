@@ -21,17 +21,17 @@ while True:
 
     if left < 0.4:
             robot.sharpRight(40)
-            sleep(2.5)
+            sleep(1.2)
             robot.straight(40)
-            sleep(0.5)
+            sleep(0.25)
             robot.sharpLeft(40)
-            sleep(2)
+            sleep(1.5)
 
     elif right < 0.4:
             robot.sharpLeft(40)
-            sleep(2.5)
+            sleep(1.5)
             robot.straight(40)
-            sleep(0.5)
+            sleep(0.25)
             robot.sharpRight(40)
-            sleep(2)
+            sleep(1.5)
 

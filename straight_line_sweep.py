@@ -14,10 +14,10 @@ pid = PIDController(0.1, 0.2, 0)
 #robot.straight(50)
 
 
-robot.lbM.runMotor(40)
-robot.lfM.runMotor(40)
-robot.rfM.runMotor(40)
-robot.rbM.runMotor(40)
+robot.lbM.runMotor(25)
+robot.lfM.runMotor(25)
+robot.rfM.runMotor(25)
+robot.rbM.runMotor(25)
 
 robot.sweepPan(5)
 robot.sweepTilt(5)
